@@ -45,6 +45,13 @@ class StoreMediaRequest extends FormRequest
                 'integer',
                 'min:1',
             ],
+
+            'thumbnail' => [
+                'nullable',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
+                'max:2048',
+            ],
         ];
     }
 }

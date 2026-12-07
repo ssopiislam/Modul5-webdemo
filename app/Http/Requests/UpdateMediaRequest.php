@@ -53,6 +53,14 @@ class UpdateMediaRequest extends FormRequest
                 'integer',
                 'min:1',
             ],
+
+            'thumbnail' => [
+                'sometimes',
+                'nullable',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
+                'max:2048',
+            ],
         ];
     }
 }

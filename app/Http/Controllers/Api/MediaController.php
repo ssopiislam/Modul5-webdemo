@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\StoreMediaRequest;
 use App\Http\Requests\UpdateMediaRequest;
 use App\Http\Resources\MediaResource;
 
 class MediaController extends Controller
 {
-    // Menampilkan semua media dan pencarian berdasarkan judul
     public function index(Request $request)
     {
         $query = Media::with('users');
@@ -29,7 +29,6 @@ class MediaController extends Controller
         ], 200);
     }
 
-    // Menampilkan detail media
     public function show(string $id)
     {
         $media = Media::with('users')->find($id);
@@ -48,10 +47,16 @@ class MediaController extends Controller
         ], 200);
     }
 
-    // Menambahkan media
     public function store(StoreMediaRequest $request)
     {
-        $media = Media::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('thumbnail')) {
+            $data['thumbnail'] = $request->file('thumbnail')
+                ->store('thumbnails', 'public');
+        }
+
+        $media = Media::create($data);
         $media->load('users');
 
         return response()->json([
@@ -61,7 +66,6 @@ class MediaController extends Controller
         ], 201);
     }
 
-    // Mengubah media
     public function update(UpdateMediaRequest $request, string $id)
     {
         $media = Media::find($id);
@@ -73,7 +77,20 @@ class MediaController extends Controller
             ], 404);
         }
 
-        $media->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('thumbnail')) {
+            if ($media->thumbnail) {
+                Storage::disk('public')->delete($media->thumbnail);
+            }
+
+            $data['thumbnail'] = $request->file('thumbnail')
+                ->store('thumbnails', 'public');
+        } else {
+            unset($data['thumbnail']);
+        }
+
+        $media->update($data);
         $media->load('users');
 
         return response()->json([
@@ -83,7 +100,6 @@ class MediaController extends Controller
         ], 200);
     }
 
-    // Menghapus media
     public function destroy(string $id)
     {
         $media = Media::find($id);
@@ -93,6 +109,10 @@ class MediaController extends Controller
                 'success' => false,
                 'message' => 'Media tidak ditemukan'
             ], 404);
+        }
+
+        if ($media->thumbnail) {
+            Storage::disk('public')->delete($media->thumbnail);
         }
 
         $media->delete();

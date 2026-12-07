@@ -11,49 +11,59 @@ class FlipPlaySeeder extends Seeder
 {
     public function run(): void
     {
-        // Membuat data pengguna Sopi
-        $user = User::create([
-            'name' => 'Sopi',
-            'email' => 'sopi@flipplay.test',
-            'password' => Hash::make('password123'),
-        ]);
+        // Membuat atau memperbarui data pengguna Sopi
+        $user = User::updateOrCreate(
+            ['email' => 'sopi@flipplay.test'],
+            [
+                'name' => 'Sopi',
+                'password' => Hash::make('password123'),
+            ]
+        );
 
         // Data Anime dan Manga FlipPlay
-        $naruto = Media::create([
-            'title' => 'Naruto',
-            'type' => 'Anime',
-            'genre' => 'Action',
-            'episodes' => 220,
-            'chapters' => null,
-        ]);
+        $naruto = Media::updateOrCreate(
+            ['title' => 'Naruto'],
+            [
+                'type' => 'Anime',
+                'genre' => 'Action',
+                'episodes' => 220,
+                'chapters' => null,
+            ]
+        );
 
-        Media::create([
-            'title' => 'One Piece',
-            'type' => 'Anime',
-            'genre' => 'Adventure',
-            'episodes' => 1000,
-            'chapters' => null,
-        ]);
+        Media::updateOrCreate(
+            ['title' => 'One Piece'],
+            [
+                'type' => 'Anime',
+                'genre' => 'Adventure',
+                'episodes' => 1000,
+                'chapters' => null,
+            ]
+        );
 
-        Media::create([
-            'title' => 'Haikyuu!!',
-            'type' => 'Anime',
-            'genre' => 'Sports',
-            'episodes' => 85,
-            'chapters' => null,
-        ]);
+        Media::updateOrCreate(
+            ['title' => 'Haikyuu!!'],
+            [
+                'type' => 'Anime',
+                'genre' => 'Sports',
+                'episodes' => 85,
+                'chapters' => null,
+            ]
+        );
 
-        $blueLock = Media::create([
-            'title' => 'Blue Lock',
-            'type' => 'Manga',
-            'genre' => 'Sports',
-            'episodes' => null,
-            'chapters' => 300,
-        ]);
+        $blueLock = Media::updateOrCreate(
+            ['title' => 'Blue Lock'],
+            [
+                'type' => 'Manga',
+                'genre' => 'Sports',
+                'episodes' => null,
+                'chapters' => 300,
+            ]
+        );
 
-        // Memasukkan Naruto dan Blue Lock
-        // ke koleksi pengguna Sopi
-        $user->media()->attach([
+        // Memastikan Naruto dan Blue Lock masuk
+        // ke koleksi pengguna Sopi tanpa duplikasi
+        $user->media()->syncWithoutDetaching([
             $naruto->id,
             $blueLock->id,
         ]);

@@ -16,6 +16,9 @@ class MediaResource extends JsonResource
             'genre' => $this->genre,
             'episodes' => $this->episodes,
             'chapters' => $this->chapters,
+            'thumbnail' => $this->thumbnail
+                ? asset('storage/' . $this->thumbnail)
+                : null,
 
             'users' => UserResource::collection(
                 $this->whenLoaded('users')

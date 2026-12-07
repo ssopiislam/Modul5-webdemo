@@ -13,6 +13,7 @@ class Media extends Model
         'genre',
         'episodes',
         'chapters',
+        'thumbnail',
     ];
 
     public function users(): BelongsToMany
